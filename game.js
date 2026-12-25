@@ -1142,14 +1142,6 @@
     'steve': {
       a: { move: 'hook', cap: 'Хук' }, b: { move: 'kick', cap: 'Удар' },
       x: { move: 'low', cap: 'Сверху' }, y: { jumpkick: true, cap: 'В прыжке' }
-    },
-    'stickman': {
-      a: { move: 'hook', cap: 'Хук' }, b: { move: 'kick', cap: 'Удар' },
-      x: { move: 'low', cap: 'Сверху' }, y: { jumpkick: true, cap: 'В прыжке' }
-    },
-    'miku': {
-      a: { move: 'hook', cap: 'Хук' }, b: { move: 'kick', cap: 'Удар' },
-      x: { move: 'low', cap: 'Сверху' }, y: { jumpkick: true, cap: 'В прыжке' }
     }
   };
 
@@ -1163,7 +1155,7 @@
   function seededShuffle(arr, seed) { var a = arr.slice(); var sn = seed >>> 0; for (var i = a.length - 1; i > 0; i--) { sn = (sn * 1664525 + 1013904223) >>> 0; var j = sn % (i + 1); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   var BOSS_ID = 'dima-tolstyak';
   // v2.59: в башне этаж под каждого персонажа (15 обычных бойцов + БИГ БОСС Дима всегда последний)
-  var TOWER_BASE = ['super-meloch', 'motya-spartsmen', 'andrey-rubaha', 'andrey-sport', 'egor-vinny-diesel', 'zhorik-rubaha', 'psych-danya', 'dima-tolstyak', 'lyutik', 'artemon', 'yozhik', 'gomer', 'terminator', 'terror', 'ironman', 'krosh', 'steve', 'stickman', 'miku'];
+  var TOWER_BASE = ['super-meloch', 'motya-spartsmen', 'andrey-rubaha', 'andrey-sport', 'egor-vinny-diesel', 'zhorik-rubaha', 'psych-danya', 'dima-tolstyak', 'lyutik', 'artemon', 'yozhik', 'gomer', 'terminator', 'terror', 'ironman', 'krosh', 'steve'];
   var _dayKeyNow = dayKeyStr();
   function towerForDay(k) {
     var rest = TOWER_BASE.filter(function (id) { return id !== BOSS_ID; });
@@ -1558,7 +1550,7 @@
     { id: 'towerHard', name: 'Башня на СЛОЖНОМ', gold: 400, key: 'rare', test: function () { return (save.careerHard || 0) >= 1; } },
     { id: 'towerChaos', name: 'Башня на МЕГА ХАОСЕ', gold: 600, key: 'epic', test: function () { return (save.careerChaos || 0) >= 1; } },
     { id: 'coll10', name: '10 открытых бойцов', gold: 150, test: function () { return save.unlocked.length >= 10; } },
-    { id: 'coll16', name: '19 открытых бойцов', gold: 1000, key: 'epic', test: function () { return save.unlocked.length >= Object.keys(G.characters).length; } },
+    { id: 'coll16', name: '17 открытых бойцов', gold: 1000, key: 'epic', test: function () { return save.unlocked.length >= Object.keys(G.characters).length; } },
     { id: 'chest10', name: '10 открытых кейсов', gold: 100, test: function () { return (save.chestsOpened || 0) >= 10; } },
     { id: 'chest50', name: '50 открытых кейсов', gold: 250, key: 'rare', test: function () { return (save.chestsOpened || 0) >= 50; } },
     { id: 'earn1000', name: 'Заработать 1000 жетонов', gold: 100, test: function () { return (save.earned || 0) >= 1000; } },
@@ -1576,7 +1568,7 @@
     { id: 'super10', name: '10 супер-ударов', gold: 80, key: 'common', test: function () { return (save.superHits || 0) >= 10; } },
     { id: 'prestige1', name: 'Первый престиж', gold: 300, key: 'rare', test: function () { return (save.prestige || 0) >= 1; } }
   ];
-  var ACH_FULL = { id: 'full16', name: 'ПОЛНАЯ КОЛЛЕКЦИЯ — все 19 бойцов', gold: 5000, key: 'legendary', test: function () { return save.unlocked.filter(function (id) { return !!G.characters[id]; }).length >= Object.keys(G.characters).length; } };
+  var ACH_FULL = { id: 'full16', name: 'ПОЛНАЯ КОЛЛЕКЦИЯ — все 17 бойцов', gold: 5000, key: 'legendary', test: function () { return save.unlocked.filter(function (id) { return !!G.characters[id]; }).length >= Object.keys(G.characters).length; } };
   function checkAchievements() {
     if (!save.ach) save.ach = {};
     var got = [];
@@ -5660,7 +5652,7 @@
     { id: 'toxic', name: 'Токсик', desc: 'Ядовито-зелёная аура.', need: '1 медаль', filter: 'hue-rotate(80deg) saturate(1.5)', aura: '#a3e635', test: function () { return ((save.medals && ((save.medals.gold || 0) + (save.medals.dia || 0))) || 0) >= 1; } },
     { id: 'scarlet', name: 'Алый', desc: 'Боевой алый оттенок.', need: '10 медалей', filter: 'hue-rotate(-45deg) saturate(1.5) contrast(1.08)', aura: '#ef4444', test: function () { return ((save.medals && ((save.medals.gold || 0) + (save.medals.dia || 0))) || 0) >= 10; } },
     { id: 'ice', name: 'Ледяной', desc: 'Холодное сияние.', need: 'пройти башню на СЛОЖНОМ', filter: 'hue-rotate(200deg) saturate(0.65) brightness(1.18)', aura: '#7dd3fc', test: function () { return !!save.careerHard; } },
-    { id: 'legend', name: 'Легенда', desc: 'Фиолетовое пламя легенды.', need: 'полная коллекция (19 бойцов)', filter: 'hue-rotate(275deg) saturate(1.6) brightness(1.05)', aura: '#c084fc', test: function () { return !!save.fullCollection || Object.keys(G.characters).filter(function (id) { return save.unlocked.indexOf(id) !== -1; }).length >= Object.keys(G.characters).length; } },
+    { id: 'legend', name: 'Легенда', desc: 'Фиолетовое пламя легенды.', need: 'полная коллекция (17 бойцов)', filter: 'hue-rotate(275deg) saturate(1.6) brightness(1.05)', aura: '#c084fc', test: function () { return !!save.fullCollection || Object.keys(G.characters).filter(function (id) { return save.unlocked.indexOf(id) !== -1; }).length >= Object.keys(G.characters).length; } },
     { id: 'shadow', name: 'Тень', desc: 'Чёрно-белый силуэт чемпиона.', need: '20 побед', filter: 'grayscale(1) contrast(1.35) brightness(1.05)', aura: '#94a3b8', test: function () { return (save.stats.wins || 0) >= 20; } }
   ];
   function skinById(id) { for (var i = 0; i < SKINS.length; i++) if (SKINS[i].id === id) return SKINS[i]; return SKINS[0]; }
