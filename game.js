@@ -1155,7 +1155,7 @@
   function seededShuffle(arr, seed) { var a = arr.slice(); var sn = seed >>> 0; for (var i = a.length - 1; i > 0; i--) { sn = (sn * 1664525 + 1013904223) >>> 0; var j = sn % (i + 1); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   var BOSS_ID = 'dima-tolstyak';
   // v2.59: в башне этаж под каждого персонажа (15 обычных бойцов + БИГ БОСС Дима всегда последний)
-  var TOWER_BASE = ['super-meloch', 'motya-spartsmen', 'andrey-rubaha', 'andrey-sport', 'egor-vinny-diesel', 'zhorik-rubaha', 'psych-danya', 'dima-tolstyak', 'lyutik', 'artemon', 'yozhik', 'gomer', 'terminator', 'terror', 'ironman', 'krosh', 'steve'];
+  var TOWER_BASE = ['super-meloch', 'motya-spartsmen', 'andrey-rubaha', 'andrey-sport', 'egor-vinny-diesel', 'zhorik-rubaha', 'psych-danya', 'dima-tolstyak', 'lyutik', 'artemon', 'yozhik', 'gomer', 'terminator', 'terror', 'ironman', 'krosh'];
   var _dayKeyNow = dayKeyStr();
   function towerForDay(k) {
     var rest = TOWER_BASE.filter(function (id) { return id !== BOSS_ID; });
