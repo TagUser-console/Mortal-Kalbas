@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Мортал Калбас">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0b0d14">
+<title>Мортал Калбас — файтинг</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:,">
+<link rel="preload" href="assets/fonts/vcrosdmonorusbyd.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="rotateHint" class="rotate-hint"><div class="rot-phone"></div><div class="rot-txt">ПОВЕРНИ ТЕЛЕФОН ГОРИЗОНТАЛЬНО</div><div class="rot-sub">Игра идёт в горизонтальном положении — как в приложении</div></div>
+<div id="app">
+  <div id="stage">
+    <div id="screen">
+      <canvas id="game" width="1280" height="720"></canvas>
+
+      <div id="hud" class="hidden">
+        <div class="hud-side left">
+          <div class="portrait-box">
+            <img id="pPortrait" class="portrait" alt="">
+            <span class="ftag" id="pTag">ИГРОК</span>
+          </div>
+          <div class="hud-bars">
+            <div class="hpbar"><span class="bar-tag">ЗДОРОВЬЕ</span><div class="hpfill" id="pHpFill"></div><span class="hpnum" id="pHpNum">100 / 100</span></div>
+            <div class="stbar"><span class="bar-tag">СТАМИНА</span><div class="stfill" id="pStamFill"></div></div>
+            <div class="hud-under">
+              <span class="name" id="pName">—</span>
+              <div class="meter"><span class="bar-tag">СУПЕР</span><div class="meterfill" id="pMeter"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="hud-center">
+          <div class="ribbon">MORTAL KALBAS FIGHTING</div>
+          <div class="timer" id="roundTimer">60</div>
+          <div class="round-label" id="roundLabel">РАУНД 1 / 3</div>
+        </div>
+        <div class="hud-side right">
+          <div class="hud-bars">
+            <div class="hpbar"><span class="bar-tag">ЗДОРОВЬЕ</span><div class="hpfill" id="bHpFill"></div><span class="hpnum" id="bHpNum">100 / 100</span></div>
+            <div class="stbar"><span class="bar-tag">СТАМИНА</span><div class="stfill" id="bStamFill"></div></div>
+            <div class="hud-under">
+              <span class="name" id="bName">—</span>
+              <div class="meter"><span class="bar-tag">СУПЕР</span><div class="meterfill" id="bMeter"></div></div>
+            </div>
+          </div>
+          <div class="portrait-box">
+            <img id="bPortrait" class="portrait" alt="">
+            <span class="ftag" id="bTag">БОТ</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="banner" class="hidden"></div>
+      <div id="sayBox" class="say-box hidden"></div>
+      <div id="netSay" class="net-say hidden"><button type="button" data-say="0">ХА-ХА!</button><button type="button" data-say="1">СДАВАЙСЯ!</button><button type="button" data-say="2">ДЕРЖИСЬ!</button><button type="button" data-say="3">КАЛБАС!</button></div>
+      <div id="comboBox" class="combo-box hidden"><b id="comboNum">0</b><span class="combo-word">ХИТ КОМБО</span><span class="combo-bonus" id="comboBonus">+0 к урону</span></div>
+      <div id="ghostNote" class="ghost-note hidden"></div>
+      <div id="frameData" class="frame-data hidden"></div>
+      <div id="sandPanel" class="sand-panel hidden">
+        <span class="sand-cap">ПЕСОЧНИЦА · БОТ:</span>
+        <button type="button" data-sandmove="hook">ХУК</button>
+        <button type="button" data-sandmove="kick">НОГОЙ</button>
+        <button type="button" data-sandmove="low">СНИЗУ</button>
+        <button type="button" data-sandmove="super">СУПЕР</button>
+        <button type="button" data-sand="reset">СБРОС</button>
+      </div>
+      <div id="replayBar" class="replay-bar hidden"><span>ПОВТОР БОЯ</span><button id="replayStopBtn" type="button">СТОП</button></div>
+      <div id="storyDlg" class="overlay hidden"></div>
+      <div id="dailyDlg" class="overlay hidden"></div>
+      <div id="pauseBox" class="pause-box hidden">
+        <div class="pause-card">
+          <div class="scr-title">ПАУЗА</div>
+          <div id="pauseMsg" class="loadnote"></div>
+          <div class="mode-btns">
+            <button id="pauseResume" class="big-btn" type="button">ПРОДОЛЖИТЬ</button>
+            <button id="pauseSettings" class="big-btn secondary" type="button">НАСТРОЙКИ</button>
+            <button id="pauseSurrender" class="big-btn secondary" type="button">СДАТЬСЯ</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="menu" class="overlay">
+        <div class="menu-card" id="scrMain">
+          <div class="logo">МОРТАЛ <span>КАЛБАС</span></div>
+          <div class="sub">выбери режим и вступай в бой</div>
+          <div class="vol-row"><button id="muteBtn" class="big-btn small secondary" type="button">БЕЗ ЗВУКА</button><button id="exchBtn" class="big-btn small secondary" type="button">10 ЖЕТОНОВ → 30 ЗОЛОТА</button></div>
+          <div class="coin-line">ЖЕТОНЫ: <b class="coin-num">0</b> · ЗОЛОТО: <b class="gold-num">0</b> · КЛЮЧИ: <b class="key-num">0</b> · УР. <b class="lvl-num">1</b></div>
+          <div id="currencyNote" class="gold-note hidden"></div>
+          <div class="xp-wrap"><div class="xp-bar"><div id="xpFill" class="xp-fill"></div></div><div id="xpNote" class="gold-note"></div></div>
+          <div id="dailyNote" class="gold-note"></div>
+          <div id="offlineNote" class="gold-note"></div>
+          <div class="diff-row">
+            <button type="button" class="diff-btn" data-diff="easy">ЛЁГКИЙ</button>
+            <button type="button" class="diff-btn" data-diff="normal">СРЕДНИЙ</button>
+            <button type="button" class="diff-btn" data-diff="hard">СЛОЖНЫЙ</button>
+            <button type="button" class="diff-btn chaos" data-diff="chaos">МЕГА ХАОС</button>
+          </div>
+          <div class="diff-info"></div>
+          <div class="mode-btns">
+            <button id="toCareerBtn" class="big-btn" type="button">КАРЬЕРА · БАШНЯ</button>
+            <button id="toArcadeBtn" class="big-btn secondary" type="button">АРКАДА</button>
+            <button id="toTrainBtn" class="big-btn secondary" type="button">ТРЕНИРОВКА · ГРУША</button>
+            <button id="toPathBtn" class="big-btn secondary" type="button">ПУТЬ К СЛАВЕ</button>
+            <button id="toInvBtn" class="big-btn secondary" type="button">ИНВЕНТАРЬ</button>
+            <button id="toNetBtn" class="big-btn secondary" type="button">СХВАТКА ПО СЕТИ</button>
+            <button id="toRatingBtn" class="big-btn secondary" type="button">РЕЙТИНГ</button>
+            <button id="toQuestsBtn" class="big-btn secondary" type="button">ЗАДАНИЯ И ДОСТИЖЕНИЯ</button>
+            <button id="toShopBtn" class="big-btn secondary" type="button">МАГАЗИН</button>
+            <button id="toTutorialBtn" class="big-btn secondary" type="button">АКАДЕМИЯ · ОБУЧЕНИЕ</button>
+            <button id="toSurviveBtn" class="big-btn secondary" type="button">ВЫЖИВАНИЕ</button>
+            <button id="toDailyBtn" class="big-btn secondary" type="button">БОЙ ДНЯ</button>
+            <button id="toDuelBtn" class="big-btn secondary" type="button">ДУЭЛЬ НА СТАВКУ</button>
+            <button id="toTourBtn" class="big-btn secondary" type="button">ТУРНИР 8 БОЙЦОВ</button>
+            <button id="toCardBtn" class="big-btn secondary" type="button">КАРТОЧКА БОЙЦА</button>
+            <button id="toTeamBtn" class="big-btn secondary" type="button">КОМАНДНЫЙ БОЙ 2×2</button>
+            <button id="toSandboxBtn" class="big-btn secondary" type="button">ПЕСОЧНИЦА</button>
+            <button id="toSkinsBtn" class="big-btn secondary" type="button">СКИНЫ</button>
+            <button id="toPassBtn" class="big-btn secondary" type="button">СЕЗОННЫЙ ПРОПУСК</button>
+            <button id="toTrialsBtn" class="big-btn secondary" type="button">ИСПЫТАНИЯ</button>
+            <button id="toReplayBtn" class="big-btn secondary" type="button">РЕПЛЕИ</button>
+            <button id="toSettingsBtn" class="big-btn secondary" type="button">НАСТРОЙКИ</button>
+          </div>
+          <div class="hint">
+            <span class="kb-hint"><b>Игрок:</b> ←/→ или A/D — ходьба · ↑/W/Пробел — прыжок · J — хук · K — удар ногой (в прыжке — воздушный) · L — удар снизу / боковой · I — подсечка · O — подсечка 2 · U — супер (перезарядка 5 с) · S / Shift (держать) — блок · стамина: хватает на 5 ударов подряд, восстанавливается за 3 с · T — победа · Esc — в меню<br></span>
+            <span class="touch-hint"><b>Управление:</b> крестовина — ходьба/прыжок/шаг назад; <b>A</b> — хук, <b>B</b> — удар ногой, <b>X</b> — удар снизу, <b>Y</b> — прыжок с ударом; кнопка «БЛОК» (держать), «Супер», «Подсечка 2», «Победа». Полоски сверху: жёлтая — здоровье, синяя — стамина (5 ударов подряд, восстановление 3 с), зелёная — супер.<br></span>
+            <span>Карьера — башня из 19 бойцов (этаж под каждого персонажа) до БИГ БОССА: жетоны дают только бои, а награды «Пути к славе» и кейсы приносят золото (слитки) — его тратят на прокачку персонажей. Аркада — любой бой на выбор, без жетонов. Тренировка — бесконечная груша: комбо растёт с 3-го попадания подряд (+0,25 урона за очко, максимум 50) и сбрасывается через 2 с без попаданий. Прогресс сохраняется.</span>
+          </div>
+        </div>
+
+        <div class="menu-card hidden" id="scrArcade">
+          <div class="scr-title">АРКАДА</div>
+          <div class="coin-line">ЖЕТОНЫ: <b class="coin-num">0</b> · ЗОЛОТО: <b class="gold-num">0</b></div>
+          <div class="pickers">
+            <label>Игрок <select id="playerSel"></select></label>
+            <label>Бот <select id="botSel"></select></label>
+            <label>Карта <select id="mapSel"></select></label>
+          </div>
+          <div id="mapThumbs" class="map-thumbs"></div>
+          <label class="mirror-chk"><input type="checkbox" id="mirrorChk"> Зеркальный бой — оба одним бойцом</label>
+          <label class="mirror-chk"><input type="checkbox" id="hotseatChk"> Хот-сит: 2 игрока на одном устройстве (Игрок 1: A/D, W, S, J/K/L/U; Игрок 2: ←/→, ↑, ↓ блок, Numpad1/2/3/0 или , . / RShift)</label>
+          <div class="diff-row">
+            <button type="button" class="diff-btn" data-diff="easy">ЛЁГКИЙ</button>
+            <button type="button" class="diff-btn" data-diff="normal">СРЕДНИЙ</button>
+            <button type="button" class="diff-btn" data-diff="hard">СЛОЖНЫЙ</button>
+            <button type="button" class="diff-btn chaos" data-diff="chaos">МЕГА ХАОС</button>
+          </div>
+          <div class="diff-info"></div>
+          <div class="mode-btns">
+            <button id="startBtn" class="big-btn" type="button">В БОЙ!</button>
+            <button id="backFromArcade" class="big-btn secondary small" type="button">НАЗАД</button>
+          </div>
+          <div class="arcade-note">Аркада: просто бой на выбор, карта на выбор (1–17), жетоны здесь не начисляются.</div>
+          <div id="loadNote" class="loadnote"></div>
+        </div>
+
+        <div class="menu-card hidden" id="scrTrain">
+          <div class="scr-title">ТРЕНИРОВКА</div>
+          <div class="coin-line">ЖЕТОНЫ: <b class="coin-num">0</b> · ЗОЛОТО: <b class="gold-num">0</b></div>
+          <div class="pickers">
+            <label>Боец <select id="trainSel"></select></label>
+            <label>Карта <select id="trainMap"></select></label>
+          </div>
+          <label class="mirror-chk"><input type="checkbox" id="trainHitboxChk" checked> ХИТБОКСЫ И ФРЕЙМ-ДАТА (зоны удара, кадры, урон, стан)</label>
+          <div class="mode-btns">
+            <button id="trainStartBtn" class="big-btn" type="button">К ГРУШЕ!</button>
+            <button id="backFromTrain" class="big-btn secondary small" type="button">НАЗАД</button>
+          </div>
+          <div class="arcade-note">Тренировка: бесконечная груша — бей без остановки. Комбо засчитывается с 3-го попадания подряд, даёт +0,25 урона за каждое очко (максимум 50) и сгорает, если не попадать 2 секунды.</div>
+        </div>
+
+        <div class="menu-card wide hidden" id="scrCareer">
+          <div class="scr-title">КАРЬЕРА · БАШНЯ</div>
+          <div class="top-row"><div class="coin-line">ЖЕТОНЫ: <b class="coin-num">0</b> · ЗОЛОТО: <b class="gold-num">0</b></div><div id="careerDoneNote" class="gold-note hidden">КАРЬЕРА ПРОЙДЕНА!</div></div>
+          <div class="ladder" id="ladder"></div>
+          <div id="ghostCareer" class="gold-note"></div>
+          <div class="career-controls">
+            <label>Боец <select id="careerSel"></select></label>
+            <div class="diff-row small">
+              <button type="button" class="diff-btn" data-diff="easy">ЛЁГКИЙ</button>
+              <button type="button" class="diff-btn" data-diff="normal">СРЕДНИЙ</button>
+              <button type="button" class="diff-btn" data-diff="hard">СЛОЖНЫЙ</button>
+              <button type="button" class="diff-btn chaos" data-diff="chaos">МЕГА ХАОС</button>
+            </div>
+          </div>
+          <div class="diff-info"></div>
+          <div class="mode-btns small">
+            <button id="careerFightBtn" class="big-btn" type="button">В БОЙ!</button>
+            <button id="careerStoryBtn" class="big-btn secondary" type="button">СЮЖЕТ</button>
+            <button id="careerRandomBtn" class="big-btn secondary" type="button">СЛУЧАЙНЫЙ БОЙ</button>
+            <button id="careerUpgBtn" class="big-btn secondary" type="button">ПРОКАЧКА</button>
+            <button id="careerPathBtn" class="big-btn secondary" type="button">ПУТЬ К СЛАВЕ</button>
+            <button id="careerInvBtn" class="big-btn secondary" type="button">ИНВЕНТАРЬ</button>
+            <button id="careerCheatsBtn" class="big-btn secondary" type="button">ЧИТЫ</button>
+            <button id="careerPrestigeBtn" class="big-btn secondary hidden" type="button">ПРЕСТИЖ</button>
+            <button id="careerResetBtn" class="big-btn secondary hidden" type="button">ПЕРЕИГРАТЬ КАРЬЕРУ</button>
+            <button id="backFromCareer" class="big-btn secondary" type="button">НАЗАД</button>
+          </div>
+          <div id="careerNote" class="loadnote"></div>
+        </div>
+
+        <div class="menu-card wide hidden" id="scrPath">
+          <div class="scr-title">ПУТЬ К СЛАВЕ</div>
+          <div class="top-row"><div class="coin-line">ЖЕТОНЫ: <b class="coin-num">0</b> · ЗОЛОТО: <b class="gold-num">0</b></div><div id="pathProgress" class="gold-note"></div></div>
+          <div class="path-track" id="pathTrack"></div>
+          <div class="path-node">
+            <div class="path-visual"><img id="pathBoxImg" alt="" src="assets/boxes/common.png"><div id="pathCoinBig" class="coin-big hidden">+0</div></div>
+            <div class="path-text">
+              <div id="pathNodeTitle" class="path-title"></div>
+              <div id="pathNodeDesc" class="path-desc"></div>
+              <div id="pathMsg" class="path-msg"></div>
+              <button id="pathBtn" class="big-btn" type="button">ОТКРЫТЬ</button>
+            </div>
+          </div>
+          <div class="arcade-note">Награды «Пути к славе» выдаются автоматически, когда в карьере заработано нужное количество жетонов: золото (слитки) начисляется сразу, а кейсы складываются в «ИНВЕНТАРЬ» — открыть их можно там. В кейсах выпадают персонажи и золото.</div>
+          <div class="mode-btns"><button id="backFromPath" class="big-btn secondary small" type="button">НАЗАД</button></div>
+        </div>
+
+        <div class="menu-card wide hidden" id="scrUpgrade">
+          <div class="scr-title">ПРОКАЧКА</div>
+          <div class="coin-line">ЖЕТОНЫ: <b class="coin-num">0</b> · ЗОЛОТО: <b class="gold-num">0</b></div>
+          <div class="pickers">
+            <label>Персонаж <select id="upgSel"></select></label>
+          </div>
+          <div id="upgInfo" class="upg-info"></div>
+          <div class="upg-list">
+            <div class="upg-row"><div class="upg-name">Урон +1</div><div class="upg-state" id="upgDmgState"></div><button id="upgDmgBtn" class="big-btn small" type="button">КУПИТЬ</button></div>
+            <div class="upg-row"><div class="upg-name">Здоровье +20</div><div class="upg-state" id="upgHpState"></div><button id="upgHpBtn" class="big-btn small" type="button">КУПИТЬ</button></div>
+            <div class="upg-row"><div class="upg-name">Супер-удар (кд 5→4→3 с)</div><div class="upg-state" id="upgSuperState"></div><button id="upgSuperBtn" class="big-btn small" type="button">КУПИТЬ</button></div>
+            <div class="upg-row"><div class="upg-name">Скорость +2%</div><div class="upg-state" id="upgSpeedState"></div><button id="upgSpeedBtn" class="big-btn small" type="button">КУПИТЬ</button></div>
+            <div class="upg-row"><div class="upg-name">Защита −2% урона</div><div class="upg-state" id="upgDefState"></div><button id="upgDefBtn" class="big-btn small" type="button">КУПИТЬ</button></div>
+          </div>
+          <div class="mode-btns"><button id="upgResetBtn" class="big-btn secondary small" type="button">СБРОСИТЬ ПРОКАЧКУ</button></div>
+          <div id="upgMsg" class="loadnote"></div>
+          <div class="arcade-note">Прокачка покупается за золото (слитки) — оно выпадает в «Пути славе» и в кейсах. Жетоны дают только бои, на прокачку они не тратятся.</div>
+          <div class="mode-btns"><button id="backFromUpg" class="big-btn secondary small" type="button">НАЗАД</button></div>
+        </div>
+
+        <div class="menu-card wide hidden" id="scrCheats">
+          <div class="scr-title">ЧИТЫ</div>
+          <div class="top-row"><div class="coin-line">ЖЕТОНЫ: <b class="coin-num">0</b> · ЗОЛОТО: <b class="gold-num">0</b></div><div class="gold-note">РАЗДЕЛ КАРЬЕРЫ</div></div>
+          <div class="cheat-row">
+            <input id="cheatInput" type="text" placeholder="ВВЕДИ КОД" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32">
+            <button id="cheatApplyBtn" class="big-btn small" type="button">АКТИВИРОВАТЬ</button>
+          </div>
+          <div id="cheatMsg" class="loadnote"></div>
+          <div class="cheat-list" id="cheatList"></div>
+          <div class="arcade-note">Введи код чита и нажми «АКТИВИРОВАТЬ»: золото начислится сразу, а кейсы положатся в «ИНВЕНТАРЬ».</div>
+          <div class="mode-btns"><button id="backFromCheats" class="big-btn secondary small" type="button">НАЗАД</button></div>
+        </div>
+
+        <div class="menu-card wide hidden" id="scrInv">
+          <div class="scr-title">ИНВЕНТАРЬ</div>
+          <div class="top-row"><div class="coin-line">ЖЕТОНЫ: <b class="coin-num">0</b> · ЗОЛОТО: <b class="gold-num">0</b></div><div class="gold-note">КЕЙСЫ ИЗ «ПУТИ К СЛАВЕ»</div></div>
+          <div id="invList" class="inv-list"></div>
+          <div id="invMsg" class="loadnote"></div>
+          <div class="arcade-note">Кейсы за награды «Пути к славе» попадают сюда — нажми «ОТКРЫТЬ», чтобы прокрутить рулетку и забрать содержимое. В кейсах выпадают персонажи и золото (слитки).</div>
+          <div class="mode-btns"><button id="backFromInv" class="big-btn secondary small" type="button">НАЗАД</button></div>
+        </div>
+
+        <div class="menu-card wide hidden" id="scrRating">
+          <div class="scr-title">РЕЙТИНГ</div>
+          <div class="top-row"><div class="coin-line">ЖЕТОНЫ: <b class="coin-num">0</b> · ЗОЛОТО: <b class="gold-num">0</b></div><div class="gold-note">ЛУЧШИЕ РЕЗУЛЬТАТЫ</div></div>
+          <div id="ratingMedals" class="medal-row"></div>
+          <div id="ratingStats" class="rating-stats"></div>
+          <div id="ratingList" class="cheat-list"></div>
+          <div id="ratingMsg" class="loadnote"></div>
+          <div class="arcade-note">Личный рейтинг: победы в карьере и аркаде, серия побед подряд, лучшая серия и рейтинг бойцов. Хранится на этом устройстве.</div>
+          <div class="scr-subtitle">АЛЬБОМ ЗВЁЗД · ДАТЫ</div>
+          <div id="medalAlbum" class="medal-album"></div>
+          <div class="scr-subtitle">ГЛОБАЛЬНЫЙ РЕЙТИНГ · ВСЕ ИГРОКИ</div>
+          <div class="cheat-row">
+            <input id="lbNickInput" class="lb-nick" type="text" maxlength="16" placeholder="ТВОЙ НИК" autocomplete="off" autocapitalize="off" spellcheck="false">
+            <button id="lbNickSave" class="big-btn small" type="button">СОХРАНИТЬ НИК</button>
+            <button id="lbRefresh" class="big-btn small secondary" type="button">ОБНОВИТЬ</button>
+          </div>
+          <div id="globalList" class="cheat-list"></div>
+          <div id="globalMsg" class="loadnote"></div>
+          <div class="arcade-note">Общий рейтинг всех игроков: сортировка по рейтинговым очкам R = 100×жетоны + золотые медали/2 + бриллиантовые медали/2 (хранятся с точностью до 0,1). Ник и результат отправляются через интернет на внешний сервис dreamlo.com; без интернета личный рейтинг работает как раньше. Сброс личного рейтинга запись в общем не удаляет.</div>
+          <div class="mode-btns"><button id="ratingResetBtn" class="big-btn secondary small" type="button">СБРОСИТЬ РЕЙТИНГ</button><button id="backFromRating" class="big-btn secondary small" type="button">НАЗАД</button></div>
+        </div>
+
+        <div class="menu-card wide hidden" id="scrShop">
+          <div class="scr-title">МАГАЗИН</div>
+          <div class="top-row"><div class="coin-line">ЖЕТОНЫ: <b class="coin-num">0</b> · ЗОЛОТО: <b class="gold-num">0</b></div><div class="gold-note">БРИЛЛИАНТОВЫЕ ЗВЁЗДЫ: <b id="shopDia">0</b> ★</div></div>
+          <div id="shopBody" class="shop-body"></div>
+          <div id="shopMsg" class="loadnote"></div>
+          <div class="arcade-note">Ключи к кейсам (за золото): обычный — 5, редкий — 10, эпический — 50, легендарный — 300. Кейсы за жетоны (обычный 15, редкий 30, эпический 75, легендарный 300) попадают в инвентарь — открывать их нужно ключом своего типа. В эпических кейсах может выпасть 1–3 ключа к эпическим/легендарным, в легендарных — 3–10. Персонажей можно купить за бриллиантовые звёзды: легендарный — 5 ★, эпический — 3 ★, редкий и обычный — 1 ★.</div>
+          <div class="mode-btns"><button id="backFromShop" class="big-btn secondary small" type="button">НАЗАД</button></div>
+        </div>
+
+        <div class="menu-card wide hidden" id="scrQuests">
+          <div class="scr-title">ЗАДАНИЯ И ДОСТИЖЕНИЯ</div>
+          <div class="top-row"><div class="coin-line">ЖЕТОНЫ: <b class="coin-num">0</b> · ЗОЛОТО: <b class="gold-num">0</b></div><div class="gold-note">КЛЮЧИ: <b class="key-num">0</b> · УРОВЕНЬ: <b class="lvl-num">1</b></div></div>
+          <div class="scr-subtitle">ЕЖЕДНЕВНЫЕ КВЕСТЫ (сбрасываются каждый день)</div>
+          <div id="questDaily" class="cheat-list"></div>
+          <div class="scr-subtitle">НЕДЕЛЬНЫЕ КВЕСТЫ (сбрасываются в понедельник)</div>
+          <div id="questWeekly" class="cheat-list"></div>
+          <div class="scr-subtitle">ДОСТИЖЕНИЯ</div>
+          <div id="achList" class="cheat-list"></div>
+          <div id="questMsg" class="loadnote"></div>
+          <div class="mode-btns"><button id="backFromQuests" class="big-btn secondary small" type="button">НАЗАД</button></div>
+        </div>
+
+        <div class="menu-card wide hidden" id="scrTutorial">
+          <div class="scr-title">АКАДЕМИЯ · ОБУЧЕНИЕ</div>
+          <div class="coin-line">ЖЕТОНЫ: <b class="coin-num">0</b> · ЗОЛОТО: <b class="gold-num">0</b> · УР. <b class="lvl-num">1</b></div>
+          <div id="tutList" class="cheat-list"></div>
+          <div id="tutMsg" class="loadnote"></div>
+          <div class="mode-btns"><button id="tutStartBtn" class="big-btn" type="button">НАЧАТЬ ОБУЧЕНИЕ</button><button id="backFromTutorial" class="big-btn secondary small" type="button">НАЗАД</button></div>
+          <div class="arcade-note">Пошаговое обучение: ходьба → блок → хук → комбо из 3 → супер → первый бой. В конце — награда: 100 золота и обычный ключ.</div>
+        </div>
+
+        <div class="menu-card wide hidden" id="scrDuel">
+          <div class="scr-title">ДУЭЛЬ НА СТАВКУ</div>
+          <div class="top-row"><div class="coin-line">ЖЕТОНЫ: <b class="coin-num">0</b> · ЗОЛОТО: <b class="gold-num">0</b></div><div class="gold-note">4 РАНГА БОТОВ</div></div>
+          <div id="duelList" class="cheat-list"></div>
+          <div id="duelMsg" class="loadnote"></div>
+          <div class="arcade-note">Ставка списывается до боя; за победу возвращается ставка × множитель. Проиграл — ставка сгорает.</div>
+          <div class="mode-btns"><button id="backFromDuel" class="big-btn secondary small" type="button">НАЗАД</button></div>
+        </div>
+
+        <div class="menu-card wide hidden" id="scrTour">
+          <div class="scr-title">ТУРНИР 8 БОЙЦОВ</div>
+          <div class="top-row"><div class="coin-line">ЖЕТОНЫ: <b class="coin-num">0</b> · ЗОЛОТО: <b class="gold-num">0</b></div><div class="gold-note">ПЛЕЙ-ОФФ · 1/4 · 1/2 · ФИНАЛ</div></div>
+          <div id="tourBody" class="cheat-list"></div>
+          <div class="mode-btns"><button id="tourFightBtn" class="big-btn" type="button">В БОЙ</button><button id="tourNewBtn" class="big-btn secondary small" type="button">НОВЫЙ ТУРНИР</button><button id="backFromTour" class="big-btn secondary small" type="button">НАЗАД</button></div>
+          <div id="tourMsg" class="loadnote"></div>
+          <div class="arcade-note">Три победы подряд — и ты чемпион: приз — Легендарный кейс и 150 золота. Проиграл — вылет из турнира.</div>
+        </div>
+
+        <div class="menu-card wide hidden" id="scrCard">
+          <div class="scr-title">КАРТОЧКА БОЙЦА</div>
+          <div class="coin-line">ЖЕТОНЫ: <b class="coin-num">0</b> · ЗОЛОТО: <b class="gold-num">0</b></div>
+          <div class="pickers"><label>Боец <select id="cardSel"></select></label></div>
+          <div id="cardBody" class="card-body"></div>
+          <div class="mode-btns"><button id="backFromCard" class="big-btn secondary small" type="button">НАЗАД</button></div>
+        </div>
+
+        <div class="menu-card wide hidden" id="scrNet">
+          <div class="scr-title">СХВАТКА ПО СЕТИ · СТАВКА НА ЖЕТОНЫ</div>
+          <div class="top-row"><div class="coin-line">ЖЕТОНЫ: <b class="coin-num">0</b> · ЗОЛОТО: <b class="gold-num">0</b></div><div class="gold-note">2 ТЕЛЕФОНА · ПОБЕДИТЕЛЬ ЗАБИРАЕТ ОБЕ СТАВКИ</div></div>
+          <div class="net-modes">
+            <button type="button" class="diff-btn net-mode active" data-netmode="wifi">WI-FI / ХОТСПОТ</button>
+            <button type="button" class="diff-btn net-mode" data-netmode="bt">BLUETOOTH</button>
+          </div>
+          <div id="netHint" class="arcade-note"></div>
+          <label class="web-net-chk"><input type="checkbox" id="netWebChk"> СЕТЬ НАПРЯМУЮ (P2P, БЕЗ ПК): iPhone ↔ Android по коду</label>
+          <div class="net-ip-row hidden" id="netSrvRow">
+            <input id="netSrvInput" type="text" placeholder="Адрес ПК с игрой, напр. 192.168.0.12:8787" autocomplete="off" spellcheck="false">
+          </div>
+          <div id="p2pPanel" class="p2p-panel hidden">
+            <div id="p2pTitle" class="p2p-title"></div>
+            <textarea id="p2pOut" class="p2p-code" rows="2" readonly placeholder="Здесь появится код для друга"></textarea>
+            <button id="p2pCopyBtn" class="big-btn small secondary" type="button">СКОПИРОВАТЬ КОД</button>
+            <div class="p2p-sub">Код от друга (код-приглашение или код-ответ):</div>
+            <textarea id="p2pIn" class="p2p-code" rows="2" placeholder="Вставь сюда код, который прислал друг"></textarea>
+            <button id="p2pApplyBtn" class="big-btn small" type="button">ПОДКЛЮЧИТЬ</button>
+          </div>
+          <div class="net-cols">
+            <div class="net-col">
+              <div class="net-col-title">СОЗДАТЬ ИГРУ (ХОСТ)</div>
+              <label>Мой боец <select id="netHostChar"></select></label>
+              <label>Ставка <select id="netBet"></select></label>
+              <label>Карта <select id="netMap"></select></label>
+              <button id="netHostBtn" class="big-btn small" type="button">СОЗДАТЬ ИГРУ</button>
+              <div id="netHostNote" class="loadnote"></div>
+              <button id="netStartBtn" class="big-btn hidden" type="button">НАЧАТЬ БОЙ</button>
+            </div>
+            <div class="net-col">
+              <div class="net-col-title">ПОДКЛЮЧИТЬСЯ (ГОСТЬ)</div>
+              <label>Мой боец <select id="netGuestChar"></select></label>
+              <div class="net-ip-row" id="netIpRow">
+                <input id="netIpInput" type="text" placeholder="IP хоста, напр. 192.168.1.5" autocomplete="off" spellcheck="false">
+                <button id="netIpBtn" class="big-btn small" type="button">ВОЙТИ</button>
+              </div>
+              <button id="netFindBtn" class="big-btn small secondary" type="button">НАЙТИ ИГРЫ</button>
+              <div id="netList" class="net-list"></div>
+              <div id="netGuestNote" class="loadnote"></div>
+              <button id="netAcceptBtn" class="big-btn hidden" type="button">ПРИНЯТЬ СТАВКУ И В БОЙ</button>
+            </div>
+          </div>
+          <div id="netStatus" class="net-status"></div>
+          <div id="netMsg" class="loadnote"></div>
+          <div class="mode-btns"><button id="backFromNet" class="big-btn secondary small" type="button">НАЗАД</button></div>
+        </div>
+        <div class="menu-card wide hidden" id="scrTeam">
+          <div class="scr-title">КОМАНДНЫЙ БОЙ 2×2 · ТЕГ-БОЙ</div>
+          <div class="top-row"><div class="coin-line">ЖЕТОНЫ: <b class="coin-num">0</b> · ЗОЛОТО: <b class="gold-num">0</b></div><div class="gold-note">2 БОЙЦА У ТЕБЯ · 2 У БОТА</div></div>
+          <div class="pickers">
+            <label>Мой боец 1 <select id="teamP1"></select></label>
+            <label>Мой боец 2 <select id="teamP2"></select></label>
+            <label>Бот 1 <select id="teamB1"></select></label>
+            <label>Бот 2 <select id="teamB2"></select></label>
+            <label>Карта <select id="teamMap"></select></label>
+          </div>
+          <div class="mode-btns small"><button id="teamStartBtn" class="big-btn" type="button">В БОЙ 2×2!</button><button id="backFromTeam" class="big-btn secondary" type="button">НАЗАД</button></div>
+          <div id="teamMsg" class="loadnote"></div>
+          <div class="arcade-note">Командный бой 2×2: у тебя два бойца, у бота — два. Смена бойца — кнопка «СМЕНА» (на телефоне) или клавиша Q; когда боец падает в нокаут, автоматически выходит следующий. Бот тоже меняет бойцов, когда у него мало HP. За победу — 35 золота.</div>
+        </div>
+
+        <div class="menu-card wide hidden" id="scrSandbox">
+          <div class="scr-title">ПЕСОЧНИЦА</div>
+          <div class="pickers">
+            <label>Игрок <select id="sandP"></select></label>
+            <label>Бот (мишень) <select id="sandB"></select></label>
+            <label>Карта <select id="sandMap"></select></label>
+          </div>
+          <label class="mirror-chk"><input type="checkbox" id="sandHitChk" checked> ХИТБОКСЫ И ФРЕЙМ-ДАТА</label>
+          <div class="mode-btns small"><button id="sandStartBtn" class="big-btn" type="button">В ПЕСОЧНИЦУ!</button><button id="backFromSandbox" class="big-btn secondary" type="button">НАЗАД</button></div>
+          <div id="sandMsg" class="loadnote"></div>
+          <div class="arcade-note">Песочница: бесконечное HP у обоих, без таймера и раундов. Бот не атакует сам — его удары запускаются кнопками внизу экрана («ХУК», «НОГОЙ», «СНИЗУ», «СУПЕР»), «СБРОС» возвращает бойцов на исходные позиции. Клавиша H включает/выключает хитбоксы и фрейм-дату.</div>
+        </div>
+
+        <div class="menu-card wide hidden" id="scrSkins">
+          <div class="scr-title">СКИНЫ И КОСМЕТИКА</div>
+          <div class="coin-line">ЖЕТОНЫ: <b class="coin-num">0</b> · ЗОЛОТО: <b class="gold-num">0</b></div>
+          <div class="pickers"><label>Боец <select id="skinSel"></select></label></div>
+          <div id="skinList" class="cheat-list"></div>
+          <div id="skinMsg" class="loadnote"></div>
+          <div class="mode-btns"><button id="backFromSkins" class="big-btn secondary small" type="button">НАЗАД</button></div>
+          <div class="arcade-note">Скины — это цветовые палитры и аура бойца. Открываются за достижения, уровень аккаунта и медали. На характеристики не влияют.</div>
+        </div>
+
+        <div class="menu-card wide hidden" id="scrPass">
+          <div class="scr-title">СЕЗОННЫЙ ПРОПУСК</div>
+          <div class="top-row"><div class="coin-line">ЖЕТОНЫ: <b class="coin-num">0</b> · ЗОЛОТО: <b class="gold-num">0</b></div><div class="gold-note">СЕЗОН · 30 ДНЕЙ</div></div>
+          <div id="passBody"></div>
+          <div class="mode-btns"><button id="passBuyBtn" class="big-btn" type="button">ОТКРЫТЬ ПРЕМИУМ-ВЕТКУ · 5 ★</button><button id="backFromPass" class="big-btn secondary small" type="button">НАЗАД</button></div>
+          <div id="passMsg" class="loadnote"></div>
+          <div class="arcade-note">Сезон идёт 30 дней; каждый бой и победа дают XP пропуска. 10 уровней: бесплатные награды — всем, премиум-ветка (5 бриллиантовых ★) — больше золота, ключей и кейсов. После 30 дней сезон меняется, уровни и награды сбрасываются.</div>
+        </div>
+
+        <div class="menu-card wide hidden" id="scrTrials">
+          <div class="scr-title">ИСПЫТАНИЯ ПРИЁМОВ</div>
+          <div class="coin-line">ЖЕТОНЫ: <b class="coin-num">0</b> · ЗОЛОТО: <b class="gold-num">0</b></div>
+          <div id="trialList" class="cheat-list"></div>
+          <div id="trialMsg" class="loadnote"></div>
+          <div class="mode-btns"><button id="backFromTrials" class="big-btn secondary small" type="button">НАЗАД</button></div>
+          <div class="arcade-note">Испытания приёмов: «5 ударов подряд», «10 ударов подряд», «Супер после подсечки», «Победа за 20 секунд», «Победа без урона», «3000 урона в тренировке». За каждое — награда золотом и ключами (один раз).</div>
+        </div>
+
+        <div class="menu-card wide hidden" id="scrSettings">
+          <div class="scr-title">НАСТРОЙКИ</div>
+          <div class="scr-subtitle">ПЕРЕНАЗНАЧЕНИЕ КЛАВИШ (ИГРОК)</div>
+          <div id="setKeys" class="cheat-list"></div>
+          <div class="mode-btns small"><button id="setResetKeys" class="big-btn secondary small" type="button">СБРОСИТЬ КЛАВИШИ</button></div>
+          <div class="scr-subtitle">ВИБРАЦИЯ</div>
+          <label class="mirror-chk"><input type="checkbox" id="setVibro" checked> ВИБРАЦИЯ ПРИ УДАРАХ (на телефоне)</label>
+          <div class="scr-subtitle">СЕНСОРНЫЕ КНОПКИ: РАЗМЕР И ПОЛОЖЕНИЕ</div>
+          <div class="set-row"><span>РАЗМЕР КНОПОК</span><input id="setKeyScale" type="range" min="60" max="160" step="5" value="100"><b id="setKeyScaleNote">100%</b></div>
+          <div class="set-row"><span>СДВИГ ПО ГОРИЗОНТАЛИ</span><input id="setKeyX" type="range" min="-200" max="200" step="10" value="0"></div>
+          <div class="set-row"><span>СДВИГ ПО ВЕРТИКАЛИ</span><input id="setKeyY" type="range" min="-200" max="200" step="10" value="0"></div>
+          <div id="setMsg" class="loadnote"></div>
+          <div class="mode-btns"><button id="backFromSettings" class="big-btn secondary small" type="button">НАЗАД</button></div>
+          <div class="arcade-note">Локальный мультиплеер: в «АРКАДЕ» включи «Хот-сит» (2 игрока на одном устройстве), в «СХВАТКЕ ПО СЕТИ» — коды P2P и кнопка «ПОДКЛЮЧИТЬ».</div>
+        </div>
+
+        <div class="menu-card wide hidden" id="scrReplay">
+          <div class="scr-title">РЕПЛЕИ · ТЕНЬ ЧЕМПИОНА</div>
+          <div id="replayBody" class="cheat-list"></div>
+          <div class="mode-btns"><button id="replayPlayBtn" class="big-btn" type="button">СМОТРЕТЬ ПОВТОР</button><button id="backFromReplay" class="big-btn secondary small" type="button">НАЗАД</button></div>
+          <div class="arcade-note">Каждый бой автоматически записывается (хранится последний повтор). «ТЕНЬ ЧЕМПИОНА» — в карьере на время показывается сравнение с рекордом спидранa: идёшь быстрее — зелёное отставание, медленнее — красное.</div>
+        </div>
+      </div>
+
+      <div id="result" class="overlay hidden">
+        <div class="result-card">
+        <div id="resultTitle">ПОБЕДА!</div>
+        <div id="resultSub"></div>
+        <div class="result-buttons">
+          <button id="rematchBtn" class="big-btn" type="button">РЕВАНШ (R)</button>
+          <button id="toMenuBtn" class="big-btn secondary" type="button">В МЕНЮ</button>
+        </div>
+        </div>
+      </div>
+
+      <div id="roulette" class="overlay hidden">
+        <div class="roulette-card">
+          <div id="rouletteTitle" class="scr-title">КЕЙС</div>
+          <div class="roulette-window" id="rouletteWindow">
+            <div class="roulette-strip" id="rouletteStrip"></div>
+            <div class="roulette-arrow"></div>
+          </div>
+          <div id="rouletteResult" class="path-msg"></div>
+          <div class="mode-btns"><button id="rouletteBtn" class="big-btn" type="button">КРУТИТЬ!</button></div>
+        </div>
+      </div>
+
+      <div id="nickGate" class="overlay hidden">
+        <div class="menu-card nick-card">
+          <div class="scr-title">КАК ТЕБЯ ЗВАТЬ?</div>
+          <div class="sub">Без ника в игру не пустим — он нужен для боёв и глобального рейтинга</div>
+          <div class="cheat-row">
+            <input id="gateNickInput" class="lb-nick" type="text" maxlength="16" placeholder="ТВОЙ НИК" autocomplete="off" autocapitalize="off" spellcheck="false">
+            <button id="gateNickBtn" class="big-btn small" type="button">ИГРАТЬ!</button>
+          </div>
+          <div id="gateNickMsg" class="loadnote"></div>
+          <div class="arcade-note">Ник — от 2 до 16 символов. Маты и оскорбления запрещены. Поменять ник потом можно в разделе «РЕЙТИНГ».</div>
+        </div>
+      </div>
+
+      <div id="controls" class="hidden"></div>
+    </div>
+
+    <button id="menuBtn" class="menu-btn hidden" type="button">В МЕНЮ</button>
+
+    <div id="splash" title="Нажми, чтобы пропустить">
+      <video id="splashVideo" src="assets/splash.mp4" playsinline preload="auto"></video>
+      <div class="skip">нажми, чтобы пропустить</div>
+    </div>
+
+    <div id="touch" class="hidden" aria-hidden="false">
+      <div id="dpad">
+        <button type="button" class="dp up" data-dir="up" aria-label="Прыжок">▲</button>
+        <button type="button" class="dp left" data-dir="left" aria-label="Влево">◀</button>
+        <div class="dp center"></div>
+        <button type="button" class="dp right" data-dir="right" aria-label="Вправо">▶</button>
+        <button type="button" class="dp down" data-dir="down" aria-label="Шаг назад">▼</button>
+      </div>
+      <div id="extra">
+        <button type="button" class="pill pill-block" id="btnBlock" data-act="block">БЛОК</button>
+        <button type="button" class="pill hidden" id="btnSuper" data-act="super">Супер</button>
+        <button type="button" class="pill" id="btnLb" data-act="lb">Подсечка 2</button>
+        <button type="button" class="pill hidden" id="btnTag" data-act="tag">СМЕНА</button>
+        <button type="button" class="pill" id="btnWin" data-act="win">Победа</button>
+      </div>
+      <div id="face">
+        <button type="button" class="abxy y" data-act="y"><b>Y</b><i></i></button>
+        <button type="button" class="abxy x" data-act="x"><b>X</b><i></i></button>
+        <button type="button" class="abxy b" data-act="b"><b>B</b><i></i></button>
+        <button type="button" class="abxy a" data-act="a"><b>A</b><i></i></button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="data.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
